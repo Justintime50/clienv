@@ -1,34 +1,33 @@
 #!/bin/bash
 
-# shellcheck disable=SC2066,SC1090
-
 # Source your environment variables when running commands from the CLI
 # Usage: clienv make test
 
-# Export all env vars found for use by CLI commands
-set -a
+clienv() {
+    local _clienv_origin _clienv_file=""
+    _clienv_origin="$(pwd)" || exit 1
 
-# Set current directory before we start moving into parent dirs
-CURRENT_DIR="$(pwd)"
-
-# Source environment variables
-ENVFILES=".env" # Separate entries with spaces
-for envfile in "$ENVFILES"; do
     while true; do
-        if [ -f "$envfile" ]; then
-            . "$envfile"
+        if [ -f .env ]; then
+            _clienv_file="$(pwd)/.env"
             break
-        else
-            if [ "$(pwd)" == "/" ]; then
-                # If we arrive at the root of the filesystem, stop searching for env files
-                break
-            else
-                cd .. || exit 1
-            fi
         fi
+        if [ "$(pwd)" = "/" ]; then
+            break
+        fi
+        cd .. || exit 1
     done
-    cd "$CURRENT_DIR" || exit 1
-done
 
-# Execute the remaining commands
-exec "$@"
+    cd "$_clienv_origin" || exit 1
+
+    if [ -n "$_clienv_file" ]; then
+        # Export all env vars found for use by CLI commands
+        set -a
+        # shellcheck disable=SC1090
+        . "$_clienv_file"
+    fi
+
+    exec "$@"
+}
+
+clienv "$@"
