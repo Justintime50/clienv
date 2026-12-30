@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.2.2 (2026-12-29)
+
+- Source the nearest detected `.env` file instead of another `.env` file found in `PATH`
+- Keep internal variables out of the command's environment and preserve existing `CURRENT_DIR`, `ENVFILES`, and `envfile` values
+- Return to the original directory before sourcing `.env`, so a `CURRENT_DIR` value in that file no longer changes where the command runs
+
 ## v0.2.1 (2022-10-12)
 
 - Save the current directory before moving to parent directories so we can return to it once done traversing up parent paths
